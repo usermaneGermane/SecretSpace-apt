@@ -63,7 +63,14 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           set -eu
-          apt-get update -q && apt-get install -y -q curl ca-certificates
+          # Ubuntu's mirrors can be mid-sync ("File has unexpected size"):
+          # retry, and stop here with that error instead of later on a
+          # missing curl.
+          for try in 1 2 3 4 5; do
+            apt-get -o Acquire::Retries=3 update -q \n              && apt-get install -y -q curl ca-certificates && break
+            [ "$try" = 5 ] && { echo "Ubuntu's package mirror failed 5 times"; exit 1; }
+            sleep 30
+          done
           base=https://usermanegermane.github.io/SecretSpace-apt
           install -d -m 0755 /etc/apt/keyrings
           curl -fsSL "$base/secretspace.gpg" -o /etc/apt/keyrings/secretspace.gpg
