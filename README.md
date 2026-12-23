@@ -1,5 +1,31 @@
 # SecretSpace apt repository
 
+[![Licence](https://img.shields.io/github/license/usermaneGermane/SecretSpace-apt?label=licence)](LICENSE)
+[![publish](https://img.shields.io/github/actions/workflow/status/usermaneGermane/SecretSpace-apt/publish.yml?branch=main&label=publish)](https://github.com/usermaneGermane/SecretSpace-apt/actions/workflows/publish.yml)
+![Platform: Ubuntu 22.04+ | Debian 12+](https://img.shields.io/badge/platform-Ubuntu%2022.04%2B%20%7C%20Debian%2012%2B-blue)
+
+**The signed apt repository of SecretSpace, an open-source password
+manager.** It installs and updates the Linux app and the optional sync
+server with apt. SecretSpace keeps your vaults encrypted on your own
+devices, with post-quantum protection for the vault keys, and syncs only
+through a server you run yourself.
+
+**Install:** the lines are in [Using it](#using-it) below.
+
+| SecretSpace app | Repository | How you get it |
+|---|---|---|
+| Windows | [SecretSpace-Client-Windows](https://github.com/usermaneGermane/SecretSpace-Client-Windows) | installer from Releases |
+| Linux | [SecretSpace-Client-Linux](https://github.com/usermaneGermane/SecretSpace-Client-Linux) | apt, or a .deb from Releases |
+| Android | [SecretSpace-Android](https://github.com/usermaneGermane/SecretSpace-Android) | APK from Releases |
+| iPhone | [SecretSpace-iOS](https://github.com/usermaneGermane/SecretSpace-iOS) | work in progress: build it yourself |
+| Browser extension (Chrome, Edge, Brave, Firefox) | [SecretSpace-Browser](https://github.com/usermaneGermane/SecretSpace-Browser) | fills from the Windows or Linux app |
+| Sync server for Windows | [SecretSpace-Server-Windows](https://github.com/usermaneGermane/SecretSpace-Server-Windows) | installer from Releases (optional) |
+| Sync server for Linux | [SecretSpace-Server-Linux](https://github.com/usermaneGermane/SecretSpace-Server-Linux) | apt, or a .deb from Releases (optional) |
+
+**Help and contributing:** [questions and ideas (Discussions)](https://github.com/usermaneGermane/SecretSpace-Client-Linux/discussions) · [reporting a security problem](SECURITY.md) · [contributing](CONTRIBUTING.md).
+
+## In more detail
+
 The apt repository for [SecretSpace for Linux](https://github.com/usermaneGermane/SecretSpace-Client-Linux)
 (package `secretspace`) and [SecretSpace Server](https://github.com/usermaneGermane/SecretSpace-Server-Linux)
 (package `secretspace-server`),
