@@ -20,11 +20,44 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# The signing key is used by one job only (sign), which runs on main and in
+# the environment apt-signing: GitHub gives the environment's secret to no
+# other branch. What a pull request builds is signed with a key made for that
+# run and thrown away.
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q apt-utils gnupg
+      - name: Fetch the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash fetch.sh debs
+      - name: Build, signed with a key for this test only
+        run: |
+          set -eu
+          export GNUPGHOME=$(mktemp -d)
+          gpg --batch --quiet --pinentry-mode loopback --passphrase '' \
+            --quick-generate-key 'CI test key' ed25519 sign 1d
+          gpg --batch --armor --export > secretspace.asc
+          APT_SIGNING_KEY=$(gpg --batch --pinentry-mode loopback --passphrase '' \
+            --armor --export-secret-keys)
+          export APT_SIGNING_KEY
+          bash build_repo.sh debs site
+
+  sign:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: apt-signing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Tools
         run: sudo apt-get update -q && sudo apt-get install -y -q apt-utils gnupg
       - name: Fetch the packages
@@ -35,13 +68,13 @@ jobs:
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
         run: bash build_repo.sh debs site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: sign
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -51,7 +84,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
   install:
     needs: deploy
